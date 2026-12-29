@@ -1,37 +1,110 @@
 @extends('layouts.app')
 
-@section('title', 'Konsultasi')
+@section('title', 'Screening cedera')
 
 @section('content')
-<div class="mx-auto max-w-5xl px-5 pb-24 pt-12 lg:px-8">
-    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#82998d]"><a href="{{ route('home') }}" class="hover:text-[#176d59]">Beranda</a><span>›</span><span class="text-[#176d59]">Konsultasi</span></div>
-    <div class="mt-9 max-w-3xl"><span class="section-eyebrow">KONSULTASI MANDIRI</span><h1 class="mt-4 text-4xl font-black tracking-[-.055em] sm:text-5xl">Mari kenali kondisi Anda.</h1><p class="mt-4 text-sm leading-7 text-[#72897f]">Isi informasi dengan jujur. Rekomendasi hanya untuk orang dewasa yang sudah mengetahui jenis cedera ringan non-operasi yang dialami.</p></div>
+<div class="mx-auto max-w-5xl px-5 pt-12 lg:px-8">
+    <h1 class="text-4xl font-black tracking-tight">Screening cedera</h1>
+    <p class="mt-3 max-w-3xl text-sm leading-7 text-[#52706d]">Back To Fit mencakup orang dewasa dengan keseleo ringan pada pergelangan kaki, keluhan punggung bawah nonspesifik, atau cedera ringan hamstring. Jika jenis keluhan belum diketahui, pilih “Di luar cakupan atau belum tahu”.</p>
+    <p class="mt-4 rounded-xl border border-[#eddfb7] bg-[#fff8e8] p-4 text-sm leading-6 text-[#785b2e]">Jika Anda mengalami nyeri punggung disertai perubahan kontrol BAK/BAB, mati rasa di sekitar selangkangan, atau kelemahan pada kedua kaki, segera ke IGD. <a class="font-semibold underline" href="https://www.nhs.uk/conditions/back-pain/" rel="noreferrer">Rujukan NHS</a></p>
 
     @if ($errors->any())
-        <div role="alert" class="mt-8 rounded-2xl border border-[#f3c8bd] bg-[#fff0eb] px-5 py-4 text-sm text-[#9b493d]"><strong>Periksa kembali jawaban Anda.</strong><span class="block mt-1">Semua informasi kondisi dan enam pertanyaan keselamatan perlu dilengkapi.</span></div>
+        <div role="alert" class="mt-6 rounded-xl border border-[#efc7bd] bg-[#fff1eb] p-4 text-sm text-[#9b493d]">Periksa kolom yang ditandai dan lengkapi semua jawaban screening.</div>
     @endif
 
-    <form method="POST" action="{{ route('consultations.store') }}" class="mt-9 grid gap-8" novalidate>
+    <form method="POST" action="{{ route('consultations.store') }}" class="mt-7 grid gap-6" novalidate>
         @csrf
-        <section class="form-panel"><div class="flex items-center gap-4 border-b border-[#e4ebe5] pb-6"><span class="step-number">01</span><div><h2 class="text-xl font-bold">Area dan waktu cedera</h2><p class="mt-1 text-sm text-[#84968e]">Mulai dari kondisi yang sudah Anda ketahui.</p></div></div><div class="mt-7 grid gap-6 md:grid-cols-2"><div class="md:col-span-2"><label class="field-label" for="area">Area cedera <span class="text-[#c55b4e]">*</span></label><select class="field-input" name="area" id="area" required><option value="">Pilih area cedera</option>@foreach (config('backtofit.areas') as $key => $item)<option value="{{ $key }}" @selected(old('area') === $key)>{{ $item['name'] }} — {{ $item['detail'] }}</option>@endforeach</select>@error('area')<p class="field-error">{{ $message }}</p>@enderror</div><div><label class="field-label" for="days">Berapa hari sejak cedera? <span class="text-[#c55b4e]">*</span></label><div class="relative"><input class="field-input pr-16" id="days" name="days" type="number" min="0" max="3650" inputmode="numeric" placeholder="Contoh: 5" value="{{ old('days') }}" required><span class="absolute right-5 top-1/2 -translate-y-1/2 text-sm text-[#8ca096]">hari</span></div>@error('days')<p class="field-error">{{ $message }}</p>@enderror</div><div><label class="field-label" for="pain">Tingkat nyeri saat ini <span class="text-[#c55b4e]">*</span></label><select class="field-input" id="pain" name="pain" required><option value="">Pilih skala 1–10</option>@for ($number = 1; $number <= 10; $number++)<option value="{{ $number }}" @selected(old('pain') == $number)>{{ $number }} — {{ $number <= 3 ? 'Ringan' : ($number <= 6 ? 'Sedang' : 'Berat') }}</option>@endfor</select><p class="mt-2 text-xs text-[#91a399]">1 = nyeri sangat ringan; 10 = nyeri terberat.</p>@error('pain')<p class="field-error">{{ $message }}</p>@enderror</div></div></section>
-
-        <section class="form-panel"><div class="flex items-center gap-4 border-b border-[#e4ebe5] pb-6"><span class="step-number">02</span><div><h2 class="text-xl font-bold">Cek tanda bahaya</h2><p class="mt-1 text-sm text-[#84968e]">Jawab “Ya” jika salah satu bagian pertanyaan berlaku.</p></div></div><div class="mt-7 rounded-2xl bg-[#fff5e9] p-4 text-sm leading-6 text-[#90653c]"><strong>Jika ada gejala berat, jangan menunggu hasil situs.</strong> Segera cari penilaian tenaga kesehatan, terutama untuk gangguan BAK/BAB atau kelemahan mendadak.</div>
-            @php
-                $questions = [
-                    'rf01' => 'Tidak mampu berjalan empat langkah atau ada nyeri tekan hebat pada tulang pergelangan kaki?',
-                    'rf02' => 'Ada mati rasa, kesemutan menjalar, kelemahan otot mendadak, atau gangguan kontrol BAK/BAB?',
-                    'rf03' => 'Bentuk tulang atau sendi berubah, terdengar bunyi robekan keras, atau ada memar/bengkak ekstrem?',
-                    'rf04' => 'Nyeri sangat hebat tidak membaik saat istirahat atau membangunkan Anda dari tidur?',
-                    'rf05' => 'Ada demam/kemerahan hangat di area bengkak, atau nyeri berat menetap lebih dari 14 hari?',
-                    'rf06' => 'Jenis cedera belum diketahui, atau Anda sedang hamil, pasca-operasi, mengalami patah tulang, gangguan saraf, atau penyakit jantung?',
-                ];
-            @endphp
-            <div class="mt-4 divide-y divide-[#e7ede8]">@foreach ($questions as $code => $question)<fieldset class="grid gap-4 py-5 md:grid-cols-[1fr_auto] md:items-center"><legend class="sr-only">{{ $question }}</legend><p class="text-sm font-medium leading-6">{{ $loop->iteration }}. {{ $question }}</p><div class="flex gap-2"><label class="choice-pill"><input type="radio" name="red_flags[{{ $code }}]" value="no" @checked(old('red_flags.'.$code) === 'no') required><span>Tidak</span></label><label class="choice-pill"><input type="radio" name="red_flags[{{ $code }}]" value="yes" @checked(old('red_flags.'.$code) === 'yes') required><span>Ya</span></label></div>@error('red_flags.'.$code)<p class="field-error md:col-span-2">{{ $message }}</p>@enderror</fieldset>@endforeach</div>
+        <section class="form-panel">
+            <h2 class="text-xl font-bold">Keluhan saat ini</h2>
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label class="field-label" for="area">Area keluhan</label>
+                    <select class="field-input" name="area" id="area" required>
+                        <option value="">Pilih area</option>
+                        @foreach (config('backtofit.areas') as $key => $area)
+                            <option value="{{ $key }}" @selected(old('area') === $key)>{{ $area['name'] }} · {{ $area['detail'] }}</option>
+                        @endforeach
+                        <option value="other" @selected(old('area') === 'other')>Di luar cakupan atau belum tahu</option>
+                    </select>
+                    @error('area')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="field-label" for="days">Jumlah hari sejak keluhan mulai</label>
+                    <input class="field-input" type="number" id="days" name="days" min="0" max="3650" value="{{ old('days') }}" required>
+                    @error('days')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="field-label" for="pain">Tingkat nyeri saat ini</label>
+                    <select class="field-input" name="pain" id="pain" required>
+                        <option value="">Pilih skala 1–10</option>
+                        @for ($level = 1; $level <= 10; $level++)
+                            <option value="{{ $level }}" @selected(old('pain') == $level)>{{ $level }} / 10</option>
+                        @endfor
+                    </select>
+                    @error('pain')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
         </section>
-
-        <section class="form-panel"><div class="flex items-center gap-4 border-b border-[#e4ebe5] pb-6"><span class="step-number">03</span><div><h2 class="text-xl font-bold">Sesuaikan program</h2><p class="mt-1 text-sm text-[#84968e]">Kami menyesuaikan petunjuk dengan kebutuhan Anda.</p></div></div><div class="mt-7 grid gap-6 md:grid-cols-3"><div><label class="field-label" for="age">Usia <span class="text-[#c55b4e]">*</span></label><div class="relative"><input class="field-input pr-16" id="age" name="age" type="number" min="18" max="100" inputmode="numeric" placeholder="Contoh: 28" value="{{ old('age') }}" required><span class="absolute right-5 top-1/2 -translate-y-1/2 text-sm text-[#8ca096]">tahun</span></div>@error('age')<p class="field-error">{{ $message }}</p>@enderror</div><div><label class="field-label" for="fitness">Kebugaran <span class="text-[#c55b4e]">*</span></label><select class="field-input" id="fitness" name="fitness" required><option value="">Pilih tingkat</option><option value="beginner" @selected(old('fitness') === 'beginner')>Pemula / jarang olahraga</option><option value="active" @selected(old('fitness') === 'active')>Aktif / rutin olahraga</option></select>@error('fitness')<p class="field-error">{{ $message }}</p>@enderror</div><div><label class="field-label" for="equipment">Alat yang tersedia <span class="text-[#c55b4e]">*</span></label><select class="field-input" id="equipment" name="equipment" required><option value="">Pilih alat</option><option value="home" @selected(old('equipment') === 'home')>Alat rumah tangga saja</option><option value="simple" @selected(old('equipment') === 'simple')>Ada matras / thera-band</option></select>@error('equipment')<p class="field-error">{{ $message }}</p>@enderror</div></div></section>
-
-        <div class="flex flex-col gap-5 rounded-[1.7rem] bg-[#eaf3e9] p-6 sm:flex-row sm:items-center sm:justify-between"><div class="max-w-xl"><label class="flex cursor-pointer items-start gap-3 text-sm font-medium leading-6"><input type="checkbox" name="acknowledged" value="1" class="mt-1 h-4 w-4 accent-[#1d7e66]" @checked(old('acknowledged')) required><span>Saya memahami bahwa situs ini hanya memberi edukasi dan tidak melakukan diagnosis atau menggantikan pemeriksaan tenaga kesehatan.</span></label>@error('acknowledged')<p class="field-error ml-7">{{ $message }}</p>@enderror</div><button type="submit" class="shrink-0 rounded-full bg-[#155f56] px-7 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#104d46]">Lihat rekomendasi <span class="ml-2">→</span></button></div>
+        <section class="form-panel">
+            <h2 class="text-xl font-bold">Cek tanda bahaya dan batas cakupan</h2>
+            <p class="mt-2 text-sm text-[#52706d]">Jawab “Ya” jika salah satu kondisi pada pertanyaan berlaku.</p>
+            <div class="mt-4 divide-y divide-[#e7ede8]">
+                @foreach ($questions as $code => $question)
+                    <fieldset class="grid gap-3 py-4">
+                        <legend class="sr-only">{{ $question }}</legend>
+                        <p class="text-sm font-medium leading-6">{{ $question }}</p>
+                        <div class="flex gap-2">
+                            <label class="choice-pill"><input type="radio" name="red_flags[{{ $code }}]" value="no" @checked(old('red_flags.'.$code) === 'no') required><span>Tidak</span></label>
+                            <label class="choice-pill"><input type="radio" name="red_flags[{{ $code }}]" value="yes" @checked(old('red_flags.'.$code) === 'yes') required><span>Ya</span></label>
+                        </div>
+                        @error('red_flags.'.$code)<p class="field-error">{{ $message }}</p>@enderror
+                    </fieldset>
+                @endforeach
+            </div>
+        </section>
+        <section class="form-panel">
+            <h2 class="text-xl font-bold">Kondisi pengguna</h2>
+            <div class="mt-5 grid gap-5 sm:grid-cols-3">
+                <div>
+                    <label class="field-label" for="age">Usia (tahun)</label>
+                    <input class="field-input" type="number" id="age" name="age" min="18" max="100" value="{{ old('age') }}" required>
+                    @error('age')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="field-label" for="fitness">Kebugaran</label>
+                    <select class="field-input" id="fitness" name="fitness" required>
+                        <option value="">Pilih tingkat</option>
+                        <option value="beginner" @selected(old('fitness') === 'beginner')>Pemula</option>
+                        <option value="active" @selected(old('fitness') === 'active')>Aktif</option>
+                    </select>
+                    @error('fitness')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="field-label" for="equipment">Alat yang tersedia</label>
+                    <select class="field-input" id="equipment" name="equipment" required>
+                        <option value="">Pilih alat</option>
+                        <option value="home" @selected(old('equipment') === 'home')>Alat rumah tangga</option>
+                        <option value="simple" @selected(old('equipment') === 'simple')>Matras atau pita elastis</option>
+                    </select>
+                    @error('equipment')<p class="field-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+        </section>
+        <div class="grid gap-4 rounded-2xl bg-[#eaf3e9] p-5">
+            <label class="flex items-start gap-3 text-sm leading-6">
+                <input type="checkbox" name="acknowledged" value="1" class="mt-1.5 accent-[#1d7e66]" @checked(old('acknowledged')) required>
+                <span>Saya memahami bahwa screening ini bersifat edukatif. Keputusan perawatan memerlukan penilaian tenaga kesehatan.</span>
+            </label>
+            @error('acknowledged')<p class="field-error">{{ $message }}</p>@enderror
+            @auth
+                <label class="flex items-start gap-3 text-sm leading-6">
+                    <input type="checkbox" name="save_summary" value="1" class="mt-1.5 accent-[#1d7e66]" @checked(old('save_summary'))>
+                    <span>Simpan ringkasan terenkripsi ke riwayat akun saya. Yang disimpan hanya status, tanggal, dan kode paket jika tersedia.</span>
+                </label>
+                @error('save_summary')<p class="field-error">{{ $message }}</p>@enderror
+            @endauth
+            <button type="submit" class="justify-self-start rounded-full bg-[#155f56] px-6 py-3 text-sm font-bold text-white">Lihat hasil screening</button>
+        </div>
     </form>
 </div>
 @endsection

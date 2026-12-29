@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Services\RecommendationEngine;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -19,17 +20,20 @@ config(['app.url' => $siteUrl, 'app.asset_url' => $siteUrl]);
 URL::forceRootUrl($siteUrl);
 URL::forceScheme('https');
 View::share('errors', new ViewErrorBag);
+View::share('staticPreview', true);
 
 $pages = [
     'index.html' => view('home')->render(),
     'katalog/index.html' => view('catalog', [
         'exercises' => collect(config('backtofit.exercises')),
-        'area' => null,
-        'phase' => null,
+        'filters' => [],
+        'ratingSummaries' => collect(),
+        'userRatings' => collect(),
     ])->render(),
-    'konsultasi/index.html' => view('consultations.create')->render(),
-    'riwayat/index.html' => view('layouts.app', ['title' => 'Riwayat sesi'])->render(),
-    'hasil/index.html' => view('layouts.app', ['title' => 'Hasil konsultasi'])->render(),
+    'konsultasi/index.html' => view('consultations.static-preview', ['heading' => 'Screening cedera'])->render(),
+    'riwayat/index.html' => view('consultations.static-preview', ['heading' => 'Riwayat konsultasi'])->render(),
+    'hasil/index.html' => view('consultations.static-preview', ['heading' => 'Hasil screening'])->render(),
+    'metode/index.html' => view('consultations.method', ['example' => app(RecommendationEngine::class)->demonstrate()])->render(),
 ];
 
 foreach ($pages as $filename => $html) {
@@ -43,9 +47,9 @@ foreach ($pages as $filename => $html) {
     file_put_contents($destination, $html);
 }
 
-file_put_contents($outputPath.'/pages-data.json', json_encode(config('backtofit'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 file_put_contents($outputPath.'/.nojekyll', '');
 copy(__DIR__.'/public/favicon.ico', $outputPath.'/favicon.ico');
+copy(__DIR__.'/public/ankle-motion-openstax.png', $outputPath.'/ankle-motion-openstax.png');
 
 $buildSource = __DIR__.'/public/build';
 $buildDestination = $outputPath.'/build';

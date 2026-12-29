@@ -15,18 +15,21 @@ class StoreConsultationRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
+        $questions = array_keys(config('backtofit.screening_questions'));
+
         $rules = [
-            'area' => ['required', Rule::in(array_keys(config('backtofit.areas')))],
+            'area' => ['required', Rule::in([...array_keys(config('backtofit.areas')), 'other'])],
             'days' => ['required', 'integer', 'min:0', 'max:3650'],
             'pain' => ['required', 'integer', 'min:1', 'max:10'],
             'age' => ['required', 'integer', 'min:18', 'max:100'],
             'fitness' => ['required', Rule::in(['beginner', 'active'])],
             'equipment' => ['required', Rule::in(['home', 'simple'])],
-            'red_flags' => ['required', 'array'],
+            'red_flags' => ['required', 'array:'.implode(',', $questions)],
             'acknowledged' => ['accepted'],
+            'save_summary' => ['sometimes', 'accepted'],
         ];
 
-        foreach (['rf01', 'rf02', 'rf03', 'rf04', 'rf05', 'rf06'] as $code) {
+        foreach ($questions as $code) {
             $rules['red_flags.'.$code] = ['required', Rule::in(['yes', 'no'])];
         }
 

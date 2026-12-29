@@ -4,119 +4,170 @@ namespace App\Services;
 
 final class RecommendationEngine
 {
-    /**
-     * @param  array<string, mixed>  $input
-     * @return array<string, mixed>
-     */
+    public function __construct(
+        private ExerciseCatalog $catalog,
+        private ConsultationKnowledge $knowledge,
+    ) {}
+
+    public function demonstrate(): array
+    {
+        $initial = ['bahan' => 'tersedia', 'petunjuk' => 'dibaca'];
+        [$facts, $steps] = $this->infer($initial, [
+            ['code' => 'CONTOH-1', 'stage' => 'contoh', 'conditions' => [[['bahan', '=', 'tersedia'], ['petunjuk', '=', 'dibaca']]], 'conclusions' => ['persiapan' => 'lengkap'], 'details' => []],
+            ['code' => 'CONTOH-2', 'stage' => 'contoh', 'conditions' => [[['persiapan', '=', 'lengkap']]], 'conclusions' => ['status' => 'siap'], 'details' => []],
+        ]);
+
+        return ['initial' => $initial, 'steps' => $steps, 'conclusion' => $facts['status']];
+    }
+
+    /** @param array<string, mixed> $input */
     public function recommend(array $input): array
     {
-        $area = config('backtofit.areas.'.$input['area']);
-        $pain = (int) $input['pain'];
-        $days = (int) $input['days'];
-        $age = (int) $input['age'];
-        $flags = [];
-
-        $messages = [
-            'rf01' => 'Tidak mampu berjalan empat langkah atau ada nyeri tekan tulang pergelangan kaki.',
-            'rf02' => 'Mati rasa, kesemutan menjalar, kelemahan mendadak, atau gangguan BAK/BAB.',
-            'rf03' => 'Perubahan bentuk tulang/sendi, bunyi robekan keras, atau memar/bengkak ekstrem.',
-            'rf04' => 'Nyeri sangat hebat yang menetap saat istirahat atau membangunkan dari tidur.',
-            'rf05' => 'Demam/kemerahan hangat atau nyeri berat yang menetap lebih dari 14 hari.',
-            'rf06' => 'Jenis cedera belum diketahui atau termasuk kondisi di luar cakupan sistem.',
+        $questions = config('backtofit.screening_questions');
+        $answers = $input['red_flags'];
+        $base = [
+            'input' => $input,
+            'area' => config('backtofit.areas')[$input['area']] ?? ['name' => 'Di luar cakupan', 'detail' => 'Perlu penilaian tenaga kesehatan'],
+            'flags' => [],
+            'facts' => [],
+            'trace' => [],
+            'steps' => [],
         ];
 
-        foreach ($messages as $code => $message) {
-            if ($input['red_flags'][$code] === 'yes') {
-                $flags[] = ['code' => 'R-'.strtoupper($code), 'message' => $message];
+        foreach ($questions as $code => $question) {
+            if (($answers[$code] ?? null) === 'yes') {
+                $base['flags'][] = ['code' => strtoupper($code), 'message' => $question];
             }
         }
 
-        if ($pain >= 8 && ! in_array('R-RF04', array_column($flags, 'code'), true)) {
-            $flags[] = ['code' => 'R-RF04', 'message' => 'Nyeri skala 8–10 memerlukan evaluasi sebelum latihan mandiri.'];
+        if ($input['area'] === 'other' && $base['flags'] === []) {
+            $base['flags'][] = ['code' => 'CAKUPAN', 'message' => 'Keluhan berada di luar cakupan Back To Fit.'];
         }
 
-        if ($pain >= 7 && $days > 14 && ! in_array('R-RF05', array_column($flags, 'code'), true)) {
-            $flags[] = ['code' => 'R-RF05', 'message' => 'Nyeri berat masih berlangsung setelah lebih dari 14 hari.'];
+        if ($base['flags'] !== []) {
+            return ['status' => 'referral'] + $base;
         }
 
-        $facts = [
-            $area['code'],
-            $days <= 3 ? 'WK01' : ($days <= 14 ? 'WK02' : 'WK03'),
-            $pain <= 3 ? 'NY01' : ($pain <= 6 ? 'NY02' : 'NY03'),
-            $age >= 55 ? 'US02' : 'US01',
-            $input['equipment'] === 'home' ? 'AL01' : 'AL02',
-            $input['fitness'] === 'beginner' ? 'KB01' : 'KB02',
-        ];
-
-        if ($flags !== []) {
-            return [
-                'status' => 'referral',
-                'input' => $input,
-                'facts' => $facts,
-                'flags' => $flags,
-                'trace' => array_column($flags, 'code'),
-                'area' => $area,
-            ];
+        if (! array_all(array_keys($questions), fn (string $code): bool => ($answers[$code] ?? null) === 'no')) {
+            return ['status' => 'no_match'] + $base;
         }
 
-        $facts[] = 'RF00';
+        $rules = $this->knowledge->rules();
+        $exercises = $this->catalog->all();
+        $review = $this->knowledge->review($rules, $exercises);
 
-        if ($days <= 3 || $pain >= 7) {
-            $phaseKey = 'acute';
-            $phaseRule = 'R-FS01';
-        } elseif ($days <= 14 || $pain >= 4) {
-            $phaseKey = 'subacute';
-            $phaseRule = 'R-FS02';
-        } else {
-            $phaseKey = 'strength';
-            $phaseRule = 'R-FS03';
+        if ($review === null) {
+            return ['status' => 'pending_review'] + $base;
         }
 
-        $phase = config('backtofit.phases.'.$phaseKey);
-        $facts[] = $phase['code'];
+        $initialFacts = [
+            'area' => $input['area'],
+            'days' => (int) $input['days'],
+            'pain' => (int) $input['pain'],
+            'age' => (int) $input['age'],
+            'fitness' => $input['fitness'],
+            'equipment' => $input['equipment'],
+        ] + $answers;
 
-        $areaIndex = array_search($input['area'], array_keys(config('backtofit.areas')), true);
-        $phaseIndex = array_search($phaseKey, array_keys(config('backtofit.phases')), true);
-        $packageNumber = ($areaIndex * 3) + $phaseIndex + 1;
-        $packageCode = sprintf('K%02d', $packageNumber);
-        $packageRule = sprintf('R-PR%02d', $packageNumber);
+        [$facts, $steps] = $this->infer($initialFacts, $rules);
+        $base['facts'] = array_diff_key($facts, $initialFacts);
+        $base['trace'] = array_column($steps, 'code');
+        $base['steps'] = $steps;
 
-        $exercises = array_values(array_filter(
-            config('backtofit.exercises'),
-            fn (array $exercise): bool => $exercise['area'] === $input['area'] && $exercise['phase'] === $phaseKey,
+        if (($facts['referral'] ?? false) === true) {
+            $base['flags'][] = ['code' => 'SCREENING', 'message' => 'Screening memerlukan penilaian tenaga kesehatan.'];
+
+            return ['status' => 'referral'] + $base;
+        }
+
+        $phase = config('backtofit.phases')[$facts['phase'] ?? ''] ?? null;
+        if (($facts['screening'] ?? null) !== 'clear' || $phase === null || ! isset($facts['package'])) {
+            return ['status' => 'no_match'] + $base;
+        }
+
+        $selection = array_values(array_filter(
+            $exercises,
+            fn (array $exercise): bool => $exercise['area'] === $input['area'] && $exercise['phase'] === $facts['phase'],
         ));
 
-        $modifiers = [];
-
-        if ($age >= 55) {
-            $modifiers[] = ['code' => 'MOD01', 'rule' => 'R-ADJ01', 'title' => 'Usia 55 tahun ke atas', 'detail' => 'Kurangi repetisi atau durasi sekitar 25%. Utamakan posisi duduk atau pegangan yang stabil. Gunakan variasi dua kaki atau berbaring untuk gerakan satu kaki dan Nordic curl.'];
+        if ($selection === []) {
+            return ['status' => 'no_match'] + $base;
         }
-
-        if ($pain >= 4) {
-            $modifiers[] = ['code' => 'MOD02', 'rule' => 'R-ADJ02', 'title' => 'Nyeri sedang', 'detail' => 'Bergerak hanya dalam rentang bebas nyeri dan kurangi tahanan satu tingkat. Hentikan bila nyeri naik lebih dari 2 poin selama atau sesudah latihan.'];
-        }
-
-        if ($input['equipment'] === 'home') {
-            $modifiers[] = ['code' => 'MOD03', 'rule' => 'R-ADJ03', 'title' => 'Tanpa alat khusus', 'detail' => 'Gunakan handuk atau tahanan dinding sebagai pengganti thera-band, karpet/kasur datar agak keras sebagai alas, serta lantai datar atau bantal tipis untuk keseimbangan.'];
-        }
-
-        if ($input['fitness'] === 'beginner') {
-            $modifiers[] = ['code' => 'MOD04', 'rule' => 'R-ADJ04', 'title' => 'Baru mulai berlatih', 'detail' => 'Mulai dari batas dosis terendah, umumnya 2 set. Istirahat 60–90 detik antar set dan mulai sekitar 3 kali per minggu secara bertahap.'];
-        }
-
-        $facts[] = $packageCode;
 
         return [
             'status' => 'recommended',
-            'input' => $input,
-            'facts' => $facts,
-            'flags' => [],
-            'area' => $area,
             'phase' => $phase,
-            'package_code' => $packageCode,
-            'exercises' => $exercises,
-            'modifiers' => $modifiers,
-            'trace' => array_merge([$phaseRule, $packageRule], array_column($modifiers, 'rule')),
-        ];
+            'package_code' => $facts['package'],
+            'exercises' => $selection,
+            'review' => (array) $review,
+            'modifiers' => array_values(array_column(array_filter(
+                $steps,
+                fn (array $step): bool => $step['stage'] === 'penyesuaian' && isset($step['details']['title'], $step['details']['detail']),
+            ), 'details')),
+        ] + $base;
+    }
+
+    /** @return array{array, list<array>} */
+    private function infer(array $facts, array $rules): array
+    {
+        $steps = [];
+
+        while ($rules !== []) {
+            $fired = false;
+            foreach ($rules as $index => $rule) {
+                $added = array_diff_key($rule['conclusions'], $facts);
+                if ($added === [] || ! array_all(array_intersect_key($rule['conclusions'], $facts), fn (mixed $value, string $key): bool => $facts[$key] === $value)) {
+                    continue;
+                }
+
+                $matched = array_find($rule['conditions'], fn (array $group): bool => $group !== []
+                    && array_all($group, fn (array $condition): bool => $this->matches($facts, $condition)));
+
+                if ($matched === null) {
+                    continue;
+                }
+
+                $facts += $added;
+                $steps[] = [
+                    'code' => $rule['code'],
+                    'stage' => $rule['stage'],
+                    'matched' => array_map(fn (array $condition): array => [
+                        'fact' => $condition[0],
+                        'value' => $facts[$condition[0]],
+                    ], $matched),
+                    'added' => $added,
+                    'details' => $rule['details'],
+                ];
+                unset($rules[$index]);
+                $fired = true;
+                break;
+            }
+
+            if (! $fired || ($facts['referral'] ?? false) === true) {
+                break;
+            }
+        }
+
+        return [$facts, $steps];
+    }
+
+    private function matches(array $facts, array $condition): bool
+    {
+        [$fact, $operator, $expected] = $condition;
+
+        if (! array_key_exists($fact, $facts)) {
+            return false;
+        }
+
+        $observed = $facts[$fact];
+
+        return match ($operator) {
+            '=' => $observed === $expected,
+            '>=' => is_int($observed) && is_int($expected) && $observed >= $expected,
+            '<=' => is_int($observed) && is_int($expected) && $observed <= $expected,
+            'in' => is_array($expected) && in_array($observed, $expected, true),
+            'exists' => true,
+            default => false,
+        };
     }
 }

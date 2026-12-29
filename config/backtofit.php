@@ -33,12 +33,124 @@ $rows = [
 ];
 
 $exercises = [];
+$ankleGuide = 'https://www.leedsth.nhs.uk/patients/resources/ankle-exercises/';
+$ankleSprainGuide = 'https://leaflets.ekhuft.nhs.uk/ankle-sprain/html/';
+$backGuide = 'https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-back-pain';
+$backMobilityGuide = 'https://www.cuh.nhs.uk/patient-information/back-mobility-exercises/';
+$hamstringGuide = 'https://www.northerncarealliance.nhs.uk/patient-information/patient-leaflets/emergency-and-urgent-care-thigh-injury-hamstrings';
+$guides = [
+    'EX01' => $ankleGuide,
+    'EX02' => 'https://northcheshireandmersey.nhs.uk/media/5ndj32ll/ankle-range-of-motion-exercises-patient-advice-sheet.pdf#page=3',
+    'EX03' => 'https://myhealth.alberta.ca/Health/aftercareinformation/pages/conditions.aspx?hwid=ad1467',
+    'EX04' => $ankleGuide,
+    'EX05' => 'https://www.worcsacute.nhs.uk/leaflets/ankle-sprain/',
+    'EX06' => $ankleSprainGuide,
+    'EX07' => $ankleSprainGuide,
+    'EX08' => $ankleSprainGuide,
+    'EX09' => 'https://www.nhs.uk/live-well/exercise/balance-exercises/',
+    'EX10' => $backGuide,
+    'EX11' => $backGuide,
+    'EX12' => 'https://www.rnoh.nhs.uk/patients-and-visitors/patient-information-guides/relaxation-techniques-pain-management',
+    'EX13' => $backGuide,
+    'EX14' => $backGuide,
+    'EX15' => $backGuide,
+    'EX16' => $backMobilityGuide,
+    'EX17' => 'https://dynamichealth.nhs.uk/help-and-advice/lower-back-pain/',
+    'EX18' => 'https://www.uclahealth.org/programs/sports-performance/resources/stay-home-resources/movement-series/core-and-abs-exercise-technique',
+    'EX19' => 'https://myhealth.alberta.ca/health/AfterCareInformation/pages/conditions.aspx?hwid=bo1577',
+    'EX20' => 'https://www.southtees.nhs.uk/resources/active-knee-flexion/',
+    'EX21' => $backMobilityGuide,
+    'EX22' => 'https://www.worcsacute.nhs.uk/leaflets/stretching-exercises-physiotherapy/',
+    'EX23' => 'https://myhealth.alberta.ca/health/AfterCareInformation/pages/conditions.aspx?hwid=bo1577',
+    'EX24' => $hamstringGuide,
+    'EX25' => $hamstringGuide,
+    'EX26' => 'https://elht.nhs.uk/services/integrated-msk-pain-and-rheumatology-service/patient-information/exercises/lower-limb-videos',
+    'EX27' => 'https://www.sportsfysioterapi.dk/fagligt/skadesforebyggende-traening-og-kampagner/nordic-hamstring-excercise/',
+];
+$videos = [
+    'EX01' => 'https://www.youtube.com/watch?v=n6HI30C00Bk',
+    'EX02' => 'https://vimeo.com/439997167',
+    'EX03' => 'https://www.youtube.com/watch?v=g7MzQbhkMsU',
+    'EX04' => 'https://www.youtube.com/watch?v=nmL_7jp1YZs',
+    'EX05' => 'https://www.youtube.com/watch?v=bSgoNvcZGG4',
+    'EX06' => 'https://www.youtube.com/watch?v=Sk2j9bh2A9Y',
+    'EX07' => 'https://www.youtube.com/watch?v=4B2GWWRbKCk',
+    'EX08' => 'https://www.youtube.com/watch?v=qaHFW0bhm4w',
+    'EX09' => 'https://www.youtube.com/watch?v=rkf48wvb1_I',
+    'EX10' => 'https://www.youtube.com/watch?v=v5St9Ig0ja4',
+    'EX11' => 'https://www.youtube.com/watch?v=KN6B3pa-ihI',
+    'EX12' => 'https://patientinfolibrary.royalmarsden.nhs.uk/royal-mile-prehabilitation-programme-video-7c-diaphragmatic-breathing',
+    'EX13' => 'https://www.youtube.com/watch?v=JJkjIKlimW8',
+    'EX14' => 'https://www.youtube.com/watch?v=y72GVJC9tbM',
+    'EX15' => 'https://www.arthritis-uk.org/information-and-support/living-with-arthritis/health-and-wellbeing/exercising-with-arthritis/exercises-for-healthy-joints/back-pain-exercises/double-knees-to-chest/',
+    'EX16' => 'https://www.youtube.com/watch?v=T9xBCdMimL8',
+    'EX17' => 'https://calgarycorephysio.ca/exercise-bird-dog/',
+    'EX18' => 'https://www.youtube.com/watch?v=8NBNM8haZx0',
+    'EX19' => 'https://www.youtube.com/watch?v=sEnNHyp9qNI',
+    'EX20' => 'https://www.youtube.com/watch?v=BqdLJZHcExQ',
+    'EX21' => 'https://www.youtube.com/watch?v=XEvUZ3hblD4',
+    'EX22' => 'https://nz.physitrack.com/home-exercise-video/supine-hamstring-stretch-with-belt',
+    'EX23' => 'https://us.physitrack.com/home-exercise-video/active-prone-knee-flexion',
+    'EX24' => 'https://ca.physitrack.com/home-exercise-video/leg-swings-forwards-and-backwards-with-support',
+    'EX25' => 'https://www.youtube.com/watch?v=-lLI935DmEA',
+    'EX26' => 'https://www.youtube.com/watch?v=XNVp6nWH2m8',
+    'EX27' => 'https://au.physitrack.com/home-exercise-video/hamstring-towel-slide---eccentric',
+];
+$instructions = [
+    'EX01' => 'Topang tungkai, lalu arahkan ujung kaki menjauh dan tarik kembali ke arah tubuh.',
+    'EX02' => 'Bayangkan ujung jari kaki sebagai pena. Bentuk huruf kecil dengan gerakan pergelangan kaki.',
+    'EX03' => 'Posisikan sisi luar kaki menghadap dinding. Beri tekanan ringan tanpa menggerakkan sendi.',
+    'EX04' => 'Lingkarkan handuk di bagian depan telapak kaki dan tarik ujungnya perlahan ke arah tubuh.',
+    'EX05' => 'Gunakan tahanan elastis untuk arah gerak yang diperagakan. Kendalikan gerakan saat kembali ke posisi awal.',
+    'EX06' => 'Duduk dengan telapak kaki menapak. Angkat tumit sambil menjaga ujung kaki menyentuh lantai, lalu turunkan.',
+    'EX07' => 'Berdiri dengan pegangan. Naik ke ujung kaki dengan mengangkat tumit, lalu turunkan perlahan.',
+    'EX08' => 'Berdiri di dekat pegangan yang kokoh, lalu angkat satu kaki dan jaga keseimbangan.',
+    'EX09' => 'Untuk tandem walk, letakkan tumit kaki depan tepat di depan ujung kaki belakang, lalu bergantian.',
+    'EX10' => 'Telentang dengan lutut ditekuk. Miringkan panggul sampai punggung bawah mendekati alas, lalu lepaskan.',
+    'EX11' => 'Telentang dengan lutut ditekuk. Dekatkan satu lutut ke dada sambil membiarkan bahu tetap rileks.',
+    'EX12' => 'Bernapas perlahan sambil merasakan perut naik dan turun. Lakukan bagian jalan santai di permukaan rata.',
+    'EX13' => 'Mulai merangkak. Lengkungkan punggung ke atas, lalu kembali perlahan ke arah sebaliknya.',
+    'EX14' => 'Telentang dengan kedua lutut ditekuk. Miringkan lutut bersama-sama ke satu sisi sambil menjaga bahu di alas.',
+    'EX15' => 'Untuk knee-to-chest, dekatkan kedua lutut secara perlahan. Saat curl-up, angkat bahu sedikit tanpa menarik leher.',
+    'EX16' => 'Telentang dengan lutut ditekuk dan telapak kaki menapak. Angkat panggul sambil menjaga lutut tetap sejajar.',
+    'EX17' => 'Mulai merangkak. Julurkan kaki ke belakang dan, bila sesuai variasi yang diajarkan, lengan berlawanan.',
+    'EX18' => 'Untuk dead bug, mulai telentang. Gerakkan lengan dan kaki berlawanan sambil menjaga punggung tetap stabil.',
+    'EX19' => 'Telentang dengan lutut sedikit ditekuk. Tekan tumit ke alas tanpa menggeser kaki.',
+    'EX20' => 'Telentang, lalu geser tumit ke arah bokong hingga lutut menekuk. Geser kembali dengan terkontrol.',
+    'EX21' => 'Telentang dengan lutut ditekuk. Kencangkan perut secara ringan tanpa menahan napas. Lakukan jalan pendek secara terpisah.',
+    'EX22' => 'Lingkarkan handuk pada kaki lalu angkat kaki perlahan sampai terasa regangan ringan pada paha belakang.',
+    'EX23' => 'Mulai dari posisi tengkurap atau variasi berdiri dengan penopang. Tekuk dan luruskan lutut secara perlahan.',
+    'EX24' => 'Untuk supine bridge, telentang dengan kaki menapak. Angkat panggul perlahan, lalu turunkan dengan terkontrol.',
+    'EX25' => 'Mulai seperti bridge biasa. Variasi satu kaki menggunakan satu telapak sebagai tumpuan ketika panggul diangkat.',
+    'EX26' => 'Berdiri dengan lutut sedikit ditekuk. Gerakkan panggul ke belakang, lalu kembali tegak dengan punggung stabil.',
+    'EX27' => 'Latihan ini punya variasi Nordic dan slider. Ikuti peragaan tenaga kesehatan untuk memilih variasi dan penopang yang sesuai.',
+];
 
 foreach ($rows as [$code, $area, $phase, $name, $goal, $dose, $equipment, $target, $safety]) {
-    $exercises[$code] = compact('code', 'area', 'phase', 'name', 'goal', 'dose', 'equipment', 'target', 'safety');
+    $exercises[$code] = compact('code', 'area', 'phase', 'name', 'goal', 'dose', 'equipment', 'target', 'safety') + [
+        'instructions' => $instructions[$code],
+        'guide_url' => $guides[$code] ?? null,
+        'image_url' => $code === 'EX01' ? '/ankle-motion-openstax.png' : null,
+        'video_url' => $videos[$code],
+    ];
 }
 
 return [
+    'screening_questions' => [
+        'rf01' => 'Tidak mampu berjalan empat langkah atau ada nyeri tekan hebat pada tulang pergelangan kaki?',
+        'rf02' => 'Ada mati rasa, kesemutan menjalar, kelemahan mendadak, atau perubahan kontrol BAK/BAB?',
+        'rf03' => 'Bentuk tulang atau sendi berubah, terdengar bunyi robekan keras, atau ada memar atau bengkak yang sangat berat?',
+        'rf04' => 'Nyeri sangat hebat tidak membaik saat istirahat atau membangunkan Anda dari tidur?',
+        'rf05' => 'Ada demam, kemerahan hangat di area bengkak, atau nyeri berat menetap lebih dari 14 hari?',
+        'rf06' => 'Jenis cedera belum diketahui, atau Anda sedang hamil, pascaoperasi, mengalami patah tulang, gangguan saraf, atau penyakit jantung?',
+    ],
+    'clinical_references' => [
+        'JOSPT · Pedoman keseleo ligamen lateral pergelangan kaki (2021)' => 'https://pubmed.ncbi.nlm.nih.gov/33789434/',
+        'NICE NG59 · Penilaian dan penanganan nyeri punggung bawah' => 'https://www.nice.org.uk/guidance/ng59/chapter/Recommendations',
+        'JOSPT · Pedoman cedera hamstring pada atlet (2022)' => 'https://www.orthopt.org/content/s/hamstring-strain-injury-in-athletes',
+        'NHS · Tanda bahaya pada nyeri punggung' => 'https://www.nhs.uk/conditions/back-pain/',
+        'NHS · Keseleo dan cedera otot' => 'https://www.nhs.uk/conditions/sprains-and-strains/',
+    ],
     'areas' => [
         'ankle' => ['code' => 'AR01', 'name' => 'Pergelangan kaki', 'detail' => 'Sprain ankle ringan'],
         'back' => ['code' => 'AR02', 'name' => 'Punggung bawah', 'detail' => 'Low back pain non-spesifik'],
