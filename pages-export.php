@@ -51,6 +51,15 @@ file_put_contents($outputPath.'/.nojekyll', '');
 copy(__DIR__.'/public/favicon.ico', $outputPath.'/favicon.ico');
 copy(__DIR__.'/public/ankle-motion-openstax.png', $outputPath.'/ankle-motion-openstax.png');
 
+$thumbnailDirectory = $outputPath.'/exercise-thumbnails';
+if (! is_dir($thumbnailDirectory)) {
+    mkdir($thumbnailDirectory, 0755, true);
+}
+
+foreach (glob(__DIR__.'/public/exercise-thumbnails/*.webp') as $thumbnail) {
+    copy($thumbnail, $thumbnailDirectory.'/'.basename($thumbnail));
+}
+
 $buildSource = __DIR__.'/public/build';
 $buildDestination = $outputPath.'/build';
 

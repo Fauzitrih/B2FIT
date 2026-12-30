@@ -16,9 +16,9 @@
     </figure>
 @endif
 
-@if (! empty($exercise['video_url']) || ! empty($exercise['guide_url']))
+@if ((($showVideo ?? true) && ! empty($exercise['video_url'])) || ! empty($exercise['guide_url']))
     <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        @if (! empty($exercise['video_url']))
+        @if (($showVideo ?? true) && ! empty($exercise['video_url']))
             <a href="{{ $exercise['video_url'] }}" class="inline-flex rounded-lg bg-[#155f56] px-3 py-2 text-sm font-bold text-white hover:bg-[#104d46]" target="_blank" rel="noopener noreferrer">
                 Tonton video<span class="sr-only"> {{ $exercise['name'] }} (tab baru)</span>
             </a>

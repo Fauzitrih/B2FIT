@@ -3,24 +3,22 @@
 @section('title', 'Katalog latihan')
 
 @section('content')
-<div class="mx-auto max-w-7xl px-5 pb-24 pt-12 lg:px-8">
-    <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#82998d]">
-        <a href="{{ route('home') }}">Beranda</a>
-        <span>›</span>
-        <span class="text-[#176d59]">Katalog latihan</span>
-    </div>
+<div class="catalog-page mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="mb-5 flex items-center gap-2 text-sm text-[#526c62]">
+        <a class="underline-offset-4 hover:underline" href="{{ route('home') }}">Beranda</a>
+        <span aria-hidden="true">/</span><span aria-current="page">Katalog latihan</span>
+    </nav>
 
-    <div class="mt-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+    <header class="catalog-heading flex flex-wrap items-end justify-between gap-6 rounded-2xl bg-[#17483f] px-6 py-8 text-white sm:px-9 sm:py-10">
         <div>
-            <span class="section-eyebrow">PUSTAKA GERAKAN</span>
-            <h1 class="mt-4 text-4xl font-black tracking-[-.055em] sm:text-5xl">Latihan untuk setiap fase.</h1>
-            <p class="mt-4 max-w-2xl text-sm leading-7 text-[#72897f]">Jelajahi latihan dan referensi gerakan. Kesesuaian latihan untuk kondisi Anda memerlukan penilaian tenaga kesehatan.</p>
+            <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Katalog latihan</h1>
+            <p class="mt-3 max-w-xl leading-7 text-[#dbebe2]">Pilih area cedera dan fase pemulihan untuk melihat gerakan, dosis dasar, dan video latihan.</p>
         </div>
-        <a href="{{ route('consultations.create') }}" class="shrink-0 rounded-full bg-[#155f56] px-6 py-3 text-center text-sm font-bold text-white">Mulai screening ↗</a>
-    </div>
+        <a href="{{ route('consultations.create') }}" class="inline-flex min-h-11 items-center rounded-lg border border-[#91b5a5] px-4 font-semibold hover:bg-[#24594f]">Mulai screening</a>
+    </header>
 
-    <form method="GET" action="{{ route('catalog') }}" class="mt-9 flex flex-wrap items-end gap-3 rounded-[1.5rem] border border-[#e0eae2] bg-white p-5">
-        <div class="min-w-[210px] flex-1">
+    <form method="GET" action="{{ route('catalog') }}" class="mt-5 grid items-end gap-4 rounded-xl border border-[#d9e5dc] bg-white p-5 sm:grid-cols-2 lg:flex">
+        <div class="min-w-0 flex-1">
             <label class="field-label" for="area">Area cedera</label>
             <select name="area" id="area" class="field-input">
                 <option value="">Semua area</option>
@@ -29,16 +27,7 @@
                 @endforeach
             </select>
         </div>
-        @unless ($staticPreview ?? false)
-            <div class="min-w-[150px] flex-1">
-                <label class="field-label" for="sort">Urutkan</label>
-                <select name="sort" id="sort" class="field-input">
-                    <option value="">Kode latihan</option>
-                    <option value="top" @selected(($filters['sort'] ?? null) === 'top')>Rating tertinggi</option>
-                </select>
-            </div>
-        @endunless
-        <div class="min-w-[210px] flex-1">
+        <div class="min-w-0 flex-1">
             <label class="field-label" for="phase">Fase pemulihan</label>
             <select name="phase" id="phase" class="field-input">
                 <option value="">Semua fase</option>
@@ -47,8 +36,17 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="rounded-xl bg-[#e6f2e8] px-6 py-3.5 text-sm font-bold text-[#216c57]">Terapkan filter</button>
-        <a href="{{ route('catalog') }}" class="px-3 py-3.5 text-sm font-semibold text-[#7c9187]">Atur ulang</a>
+        @unless ($staticPreview ?? false)
+            <div class="min-w-0 flex-1">
+                <label class="field-label" for="sort">Urutkan</label>
+                <select name="sort" id="sort" class="field-input">
+                    <option value="">Kode latihan</option>
+                    <option value="top" @selected(($filters['sort'] ?? null) === 'top')>Rating tertinggi</option>
+                </select>
+            </div>
+        @endunless
+        <button type="submit" class="min-h-12 rounded-lg bg-[#155f56] px-5 py-3 text-sm font-bold text-white hover:bg-[#104d46]">Terapkan filter</button>
+        <a href="{{ route('catalog') }}" class="min-h-11 px-2 py-3 text-center text-sm font-semibold text-[#31594f] underline underline-offset-4">Atur ulang</a>
     </form>
 
     @if (! ($staticPreview ?? false) && auth()->guest())
@@ -59,46 +57,70 @@
     @endif
 
     <div class="mt-7 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm font-semibold text-[#758b80]">Menampilkan <strong data-catalog-count class="text-[#1f6353]">{{ $exercises->count() }}</strong> latihan</p>
-        <p class="text-xs text-[#90a399]">Dosis dasar · dapat disesuaikan setelah konsultasi</p>
+        <p class="text-lg font-bold text-[#214c40]"><strong data-catalog-count class="text-[#1f6353]">{{ $exercises->count() }}</strong> latihan</p>
+        <p class="text-sm text-[#526c62]">Dosis dasar · dapat disesuaikan setelah konsultasi</p>
     </div>
 
-    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-4 grid items-start gap-5 md:grid-cols-2">
         @forelse ($exercises as $code => $exercise)
-            @php($summary = $ratingSummaries->get($code))
-            @php($userRating = $userRatings->get($code))
-            <article id="latihan-{{ $code }}" data-exercise-area="{{ $exercise['area'] }}" data-exercise-phase="{{ $exercise['phase'] }}" class="exercise-card flex scroll-mt-28 flex-col">
-                <div class="flex items-center justify-between gap-3">
-                    <span class="rounded-full bg-[#e6f3e9] px-3 py-1 text-xs font-bold text-[#26735e]">{{ $code }}</span>
-                    <span class="text-xs font-semibold text-[#86a092]">{{ config('backtofit.phases.'.$exercise['phase'].'.name') }}</span>
+            @php
+                $summary = $ratingSummaries->get($code);
+                $userRating = $userRatings->get($code);
+                $videoUrl = $exercise['video_url'] ?? '';
+                $thumbnail = $exercise['image_url'] ?? null;
+                if ($videoUrl && $videoUrl === config("backtofit.exercises.$code.video_url")) {
+                    $thumbnail = asset("exercise-thumbnails/$code.webp");
+                } elseif (preg_match('~^https://(?:www\.)?(?:youtu\.be/|youtube\.com/(?:watch\?v=|shorts/|embed/))([A-Za-z0-9_-]{11})(?:[?&#/]|$)~', $videoUrl, $matches)) {
+                    $thumbnail = "https://i.ytimg.com/vi/{$matches[1]}/hqdefault.jpg";
+                }
+            @endphp
+            <article id="latihan-{{ $code }}" data-exercise-area="{{ $exercise['area'] }}" data-exercise-phase="{{ $exercise['phase'] }}" class="min-w-0 scroll-mt-28 rounded-xl border border-[#d4e0d7] bg-white p-5 sm:p-6">
+                @if ($videoUrl && $thumbnail)
+                    <a href="{{ $videoUrl }}" target="_blank" rel="noopener noreferrer" class="group relative -mx-5 -mt-5 mb-5 block aspect-video overflow-hidden rounded-t-xl bg-[#edf5ec] sm:-mx-6 sm:-mt-6">
+                        <img src="{{ $thumbnail }}" alt="" width="640" height="360" loading="{{ $loop->first ? 'eager' : 'lazy' }}" class="size-full object-cover motion-safe:transition-transform motion-safe:group-hover:scale-[1.02]">
+                        <span class="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full bg-black/80 px-3 py-2 text-sm font-semibold text-white"><span aria-hidden="true">&#9654;</span> Tonton video<span class="sr-only"> {{ $exercise['name'] }} (tab baru)</span></span>
+                    </a>
+                @endif
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-[#44665b]">
+                    <p>{{ config('backtofit.areas.'.$exercise['area'].'.name') }} <span aria-hidden="true">·</span> {{ config('backtofit.phases.'.$exercise['phase'].'.name') }}</p>
+                    <span class="font-mono text-xs">{{ $code }}</span>
                 </div>
-                <div class="mt-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf5ec] text-3xl text-[#2b8f70]">✳</div>
-                <p class="mt-6 text-xs font-bold uppercase tracking-widest text-[#5ca888]">{{ config('backtofit.areas.'.$exercise['area'].'.name') }}</p>
-                <h2 class="mt-2 text-xl font-bold leading-snug">{{ $exercise['name'] }}</h2>
+                <h2 class="mt-3 text-2xl font-bold leading-tight tracking-tight text-[#183e35]">{{ $exercise['name'] }}</h2>
                 @unless ($staticPreview ?? false)
-                    <div class="mt-3 flex items-center gap-2 text-sm text-[#52706d]">
-                    <span aria-hidden="true" class="text-lg leading-none text-amber-600">★</span>
-                    @if ($summary)
-                        <strong class="text-[#22584c]">{{ number_format($summary->average_rating, 1, ',', '.') }} / 5</strong>
-                        <span>({{ $summary->rating_count }} penilaian)</span>
-                    @else
-                        <span>Belum ada rating</span>
-                    @endif
+                    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-[#52706d]">
+                        @if ($summary)
+                            <strong class="text-[#22584c]">{{ number_format($summary->average_rating, 1, ',', '.') }} / 5</strong>
+                            <span aria-hidden="true" class="relative inline-block whitespace-nowrap text-lg leading-none text-stone-300">
+                                &#9733;&#9733;&#9733;&#9733;&#9733;<span class="absolute inset-y-0 left-0 overflow-hidden text-amber-500" style="width: {{ $summary->average_rating * 20 }}%">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                            </span>
+                            <span>({{ $summary->rating_count }} penilaian)</span>
+                        @else
+                            <span aria-hidden="true" class="text-lg leading-none text-stone-300">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                            <span>Belum ada rating</span>
+                        @endif
                     </div>
                 @endunless
-                <p class="mt-3 min-h-16 text-sm leading-7 text-[#738a82]">{{ $exercise['goal'] }}</p>
-                <div class="mt-5 border-t border-[#e6ece7] pt-5 text-sm">
-                    <span class="text-xs font-bold tracking-wider text-[#91a59a]">DOSIS DASAR</span>
-                    <p class="mt-2 font-bold text-[#22584c]">{{ $exercise['dose'] }}</p>
-                    <span class="mt-4 block text-xs font-bold tracking-wider text-[#91a59a]">ALAT</span>
-                    <p class="mt-2 leading-6">{{ $exercise['equipment'] }}</p>
-                    <span class="mt-4 block text-xs font-bold tracking-wider text-[#91a59a]">TARGET</span>
-                    <p class="mt-2 leading-6">{{ $exercise['target'] }}</p>
+                <p class="mt-3 text-base leading-6 text-[#466259]">{{ $exercise['goal'] }}</p>
+                <dl class="mt-4 border-y border-[#e0e9e2] py-3">
+                    <dt class="text-sm font-semibold text-[#4a685b]">Dosis dasar</dt>
+                    <dd class="mt-1 font-semibold text-[#214c40]">{{ $exercise['dose'] }}</dd>
+                </dl>
+                <p class="mt-4 border-l-2 border-[#cba75f] pl-3 text-sm leading-6 text-[#455b50]"><strong>Perhatikan</strong> · {{ $exercise['safety'] }}</p>
+                <div class="mt-4">
+                    @if ($videoUrl && ! $thumbnail)
+                        <a href="{{ $exercise['video_url'] }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#155f56] px-4 text-sm font-bold text-white hover:bg-[#104d46]">
+                            <span aria-hidden="true">▷</span> Tonton video<span class="sr-only"> {{ $exercise['name'] }} (tab baru)</span>
+                        </a>
+                    @endif
+                    <details class="mt-2">
+                        <summary class="w-fit cursor-pointer py-3 text-sm font-semibold text-[#176d59]">Rincian latihan<span class="sr-only"> {{ $exercise['name'] }}</span></summary>
+                        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm leading-6">
+                            <dt class="font-semibold">Alat</dt><dd>{{ $exercise['equipment'] }}</dd>
+                            <dt class="font-semibold">Target</dt><dd>{{ $exercise['target'] }}</dd>
+                        </dl>
+                        @include('consultations.exercise-guide', ['exercise' => $exercise, 'showInstructions' => true, 'showVideo' => false])
+                    </details>
                 </div>
-                <div class="mt-5 rounded-xl bg-[#f4f7f1] p-4 text-xs leading-6 text-[#62776d]">
-                    <strong>Perhatikan</strong> · {{ $exercise['safety'] }}
-                </div>
-                @include('consultations.exercise-guide', ['exercise' => $exercise, 'showInstructions' => false])
 
                 @can('rate-exercises')
                     <div class="mt-auto pt-5">
@@ -111,7 +133,7 @@
                                     @for ($star = 1; $star <= 5; $star++)
                                         <label class="cursor-pointer">
                                             <input type="radio" class="peer sr-only" name="rating" value="{{ $star }}" @checked((int) $userRating === $star) required>
-                                            <span aria-hidden="true" class="flex min-h-10 min-w-10 items-center justify-center gap-0.5 rounded-lg border border-[#dce8e1] px-1.5 text-sm font-bold text-[#52706d] hover:bg-amber-50 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#176d59]">
+                                            <span aria-hidden="true" class="flex min-h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg border border-[#dce8e1] px-1.5 text-sm font-bold text-[#52706d] hover:bg-amber-50 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#176d59]">
                                                 {{ $star }} <span class="text-amber-600">★</span>
                                             </span>
                                             <span class="sr-only">{{ $star }} bintang</span>
@@ -120,7 +142,7 @@
                                 </div>
                             </fieldset>
                             <div class="mt-3 flex flex-wrap items-center gap-3">
-                                <button type="submit" class="rounded-lg bg-[#155f56] px-3 py-2 text-xs font-bold text-white hover:bg-[#104d46]">{{ $userRating ? 'Perbarui rating' : 'Simpan rating' }}</button>
+                                <button type="submit" class="rounded-lg min-h-11 bg-[#155f56] px-4 py-2 text-sm font-bold text-white hover:bg-[#104d46]">{{ $userRating ? 'Perbarui rating' : 'Simpan rating' }}</button>
                                 @if (session('rated_exercise') === $code)
                                     <p role="status" class="text-xs font-semibold text-[#176d59]">Rating tersimpan.</p>
                                 @endif
